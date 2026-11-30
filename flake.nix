@@ -155,9 +155,21 @@
         skills  # Claude Code skills.
 
         # Shells.
-        (writeShellScriptBin "shell" ''exec $HOME/.nix-profile/bin/fish "$@"'' // { pname = "shell"; version = fish.version; })
         blesh my-bash # See blesh note in config/bash/bashrc.sh
-        (wrapBin ''exec _BIN_ -C "$HOME/.nix-profile/bin/_jeremy-shell-init fish | source" "$@"'' fish)
+        # `shell` is my OS login shell. The wrapper is a binary rather than a script because
+        # login shells are marked by a leading "-" in argv[0], which #! scripts lose.
+        (symlinkJoin {
+          inherit (fish) pname version;
+          name = fish.pname;
+          paths = [ fish ];
+          nativeBuildInputs = [ makeBinaryWrapper ];
+          postBuild = ''
+            rm $out/bin/fish
+            makeWrapper ${fish}/bin/fish $out/bin/fish --inherit-argv0 \
+              --add-flag -C --add-flag '$HOME/.nix-profile/bin/_jeremy-shell-init fish | source'
+            ln -s fish $out/bin/shell
+          '';
+        })
         (wrapBin ''ZDOTDIR=$HOME/.config/zsh exec _BIN_ "$@"'' zsh)
 
         # Undollar: ignore leading $'s from copy-pasted commands.
