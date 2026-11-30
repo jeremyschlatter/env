@@ -35,6 +35,26 @@ fn main() -> Result<()> {
     for (k, v) in env(shell).iter() {
         fmt(fmts.1, k, v);
     }
+    {
+        // Move my entries to the front of PATH and drop duplicates. Plain prepending
+        // would repeat them in every nested shell, and repeat the nix profile that
+        // the nix installer's own shell hook already added.
+        let home = std::env::var("HOME")?;
+        let mut path = vec![
+            // opcli shell plugin shims (symlinks to opcli named for the CLIs they
+            // authenticate). Must come before the real executables.
+            format!("{home}/.opcli/shims"),
+            format!("{home}/go/bin"),
+            format!("{home}/.nix-profile/bin"),
+            format!("{home}/.npm-global/bin"),
+        ];
+        for p in std::env::var("PATH")?.split(':') {
+            if !path.iter().any(|q| q == p) {
+                path.push(p.to_string());
+            }
+        }
+        fmt(fmts.1, "PATH", &path.join(":"));
+    }
     for (k, v) in aliases().iter() {
         fmt(fmts.2, k, v);
     }
@@ -125,13 +145,6 @@ fn env(shell: &'static str) -> Vec<(&'static str, &'static str)> {
 
         // https://stackoverflow.com/a/37578829
         ("XDG_DATA_DIRS", "$XDG_DATA_DIRS:/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/"),
-
-        ("PATH", "$HOME/.npm-global/bin:$PATH"),
-        ("PATH", "$NIX_PROFILE/bin:$PATH"),
-        ("PATH", "$HOME/go/bin:$PATH"),
-        // opcli shell plugin shims (symlinks to opcli named for the CLIs they
-        // authenticate). Must come before the real executables.
-        ("PATH", "$HOME/.opcli/shims:$PATH"),
 
         // Don't log starship warnings.
         // (Most common warning: git command timed out in large git directory).
