@@ -58,6 +58,11 @@ fn main() -> Result<()> {
     for (k, v) in aliases().iter() {
         fmt(fmts.2, k, v);
     }
+    // Codex runs hooks in a daemon shared by every terminal unless told not to, and
+    // ~/.codex/rex-resume-hook.sh needs to know which terminal it's in. There is no
+    // config option for this. A real alias rather than an abbr, so that it also
+    // applies to commands recalled from history. In fish, this makes a function.
+    println!("alias codex='codex --no-daemon'");
     for (k, v) in eval_wraps().iter() {
         fmt(fmts.3, k, v);
     }
