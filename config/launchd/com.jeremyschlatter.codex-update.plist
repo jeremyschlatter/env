@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.jeremyschlatter.codex-update</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/jeremy/nix/public-base/config/launchd/codex-update</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/jeremy/Library/Logs/codex-update.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/jeremy/Library/Logs/codex-update.log</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>9</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+</dict>
+</plist>

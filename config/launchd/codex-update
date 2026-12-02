@@ -1,0 +1,11 @@
+#!/bin/sh
+# Daily `codex update`, run by launchd (com.jeremyschlatter.codex-update.plist).
+# Codex's startup update prompt is off (check_for_update_on_startup = false in
+# ~/.codex/config.toml): it blocked Codex sessions that Rex resumed after a
+# restart. So this keeps Codex current instead.
+# Reports to healthchecks.io; the ping URL is in the login keychain.
+url=$(security find-generic-password -s codex-update -a healthcheck-url -w) || exit 1
+out=$("$HOME/.local/bin/codex" update </dev/null 2>&1)
+code=$?
+printf '%s\n' "$out"
+printf '%s\n' "$out" | tail -c 10000 | curl -fsS -m 30 --retry 3 --data-binary @- "$url/$code" >/dev/null
