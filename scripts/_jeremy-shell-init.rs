@@ -47,6 +47,11 @@ fn main() -> Result<()> {
             format!("{home}/go/bin"),
             format!("{home}/.nix-profile/bin"),
             format!("{home}/.npm-global/bin"),
+            // nix itself. The nix installer's shell hook adds this too, but Determinate
+            // Nix hooks only bash and zsh, not fish.
+            "/nix/var/nix/profiles/default/bin".to_string(),
+            // claude's native installer puts it here.
+            format!("{home}/.local/bin"),
         ];
         for p in std::env::var("PATH")?.split(':') {
             if !path.iter().any(|q| q == p) {
