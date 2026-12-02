@@ -156,7 +156,7 @@
 
         # Shells.
         blesh my-bash # See blesh note in config/bash/bashrc.sh
-        # `shell` is my OS login shell. The wrapper is a binary rather than a script because
+        # fish is my OS login shell. The wrapper is a binary rather than a script because
         # login shells are marked by a leading "-" in argv[0], which #! scripts lose.
         (symlinkJoin {
           inherit (fish) pname version;
@@ -167,7 +167,6 @@
             rm $out/bin/fish
             makeWrapper ${fish}/bin/fish $out/bin/fish --inherit-argv0 \
               --add-flag -C --add-flag '$HOME/.nix-profile/bin/_jeremy-shell-init fish | source'
-            ln -s fish $out/bin/shell
           '';
         })
         (wrapBin ''ZDOTDIR=$HOME/.config/zsh exec _BIN_ "$@"'' zsh)
