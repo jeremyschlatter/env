@@ -218,8 +218,6 @@
         nix-direnv            # Optimized direnv+nix integration.
         (python3.withPackages # Run Python.
           (ps: with ps; [
-            llm
-            llm-ollama
             ipython      # Better Python repl than the default.
           ]))
         nodejs_26
