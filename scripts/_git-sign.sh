@@ -19,7 +19,7 @@
 # ssh-keygen handles those natively.
 [ "$2" = sign ] || exec ssh-keygen "$@"
 status=0
-timeout 15 opcli ssh-sign "op://Jeremy/commit signing/private key" "$@" || status=$?
+timeout 15 opcli ssh-sign "op://Jeremy/commit signing rsa3072/private key" "$@" || status=$?
 # stdout, not stderr: git only relays a signer's stderr when it fails.
 case $status in
     124) echo "git signing: no Touch ID approval within 15s, committing unsigned" ;;
